@@ -3,17 +3,10 @@ import math
 from random import randint
 
 plt.ion()
-plt.xlim(0,100)
-plt.ylim(0,100)
+plt.xlim(0,123)
+plt.ylim(0,123)
 
-obstacles = [
-]
-
-# for i in range(0, 100):
-#     obstacles.append([i,100])
-#     obstacles.append([i,0])
-#     obstacles.append([100,i])
-#     obstacles.append([0,i])
+obstacles = []
 
 for r in range(100):
     obstacles.append( [ randint(0,100), randint(0,100) ] )
@@ -24,6 +17,8 @@ for obstacle in obstacles:
 def send_wave(start, direction):
 
     counter = 0
+
+    bounce = False
 
     base = plt.plot(start[0], start[1], '*', color="green")[0]
 
@@ -38,22 +33,25 @@ def send_wave(start, direction):
     while True:
 
         counter += 1
+        
+        if (
+        ( [ round(position[0]), round(position[1]) ] in obstacles
+        or counter >= 100 )
+        and not bounce
+        ):
 
-        if counter >= 100:
-            base.remove()
-            return [-direction[0], -direction[1], 100/2]
-        
-        if ([round(position[0]), round(position[1])] == start and counter > 1):
-            base.remove()
-            return [direction[0], direction[1], counter/2]
-        
-        if ([round(position[0]), round(position[1])] in obstacles):
-            # print(counter)
+            bounce = True
             direction[0] *= -1
             direction[1] *= -1
 
+
+        if ([round(position[0]), round(position[1])] == start and counter > 1) or counter >= 100:
+            base.remove()
+            return [direction[0], direction[1], counter/2]
+        
         position[0] += direction[0]
         position[1] += direction[1]
+        
 
 
 
@@ -68,7 +66,6 @@ def send_wave(start, direction):
     
 
 
-# print( send_wave([50,50], [100,100]) )
 
 start = [50,50]
 
