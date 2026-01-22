@@ -3,8 +3,8 @@ import math
 from random import randint
 
 plt.ion()
-plt.xlim(0,123)
-plt.ylim(0,123)
+plt.xlim(0,100)
+plt.ylim(0,100)
 
 obstacles = []
 
@@ -12,9 +12,9 @@ for r in range(100):
     obstacles.append( [ randint(0,100), randint(0,100) ] )
 
 for obstacle in obstacles:
-    plt.plot(obstacle[0], obstacle[1], 's', color="red")[0]
+    plt.plot(obstacle[0], obstacle[1], 'o', color="red")[0]
 
-def send_wave(start, direction):
+def send_wave(start, direction, perimiter):
 
     counter = 0
 
@@ -45,7 +45,7 @@ def send_wave(start, direction):
             direction[1] *= -1
 
 
-        if ([round(position[0]), round(position[1])] == start and counter > 1) or counter >= 100:
+        if ([round(position[0]), round(position[1])] == start and counter > 1) or counter >= perimiter*2:
             base.remove()
             return [direction[0], direction[1], counter/2]
         
@@ -68,6 +68,9 @@ def send_wave(start, direction):
 
 
 start = [50,50]
+hits = []
+misses = []
+perimiter = 50
 
 print()
 print()
@@ -77,14 +80,16 @@ for n in range(num_waves):
     angle = ( ( math.pi * 2 ) / num_waves ) * n
     direction = [math.cos(angle), math.sin(angle)]
 
-    detection = send_wave([start[0], start[1]], direction)
-    plt.plot(start[0] - round(detection[0] * detection[2]), start[1] - round(detection[1] * detection[2]), 's', color="blue", alpha = 100/num_waves)[0]
+    detection = send_wave([start[0], start[1]], direction, perimiter)
+    
+    if detection[2] < perimiter:
+        hits.append(plt.plot(start[0] - round(detection[0] * detection[2]), start[1] - round(detection[1] * detection[2]), 'x', color="blue")[0])
+
+    else:
+        misses.append(plt.plot(start[0] - round(detection[0] * detection[2]), start[1] - round(detection[1] * detection[2]), 'x', color="cyan")[0])
     
     print(detection)
     print()
-
-# for detection in detections:
-    # if detection[2] < 50:
     
 
 base = plt.plot(start[0], start[1], '*', color="green")[0]
