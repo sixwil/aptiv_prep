@@ -21,6 +21,7 @@ for obstacle in obstacles:
 
 #   ~   the idea is that il use classes to run multiple versions of the same wave simultaneously    ~   #
 
+#   a class for each unique wave    #
 class wave:
     def __init__(self, start, direction, perimeter):
 
@@ -94,65 +95,46 @@ class wave:
         
 
 
-        # #   choose how often the wave movement animation updates / how "smooth" you want it,
-        # # (the less often it updates the faster the program can run)   #
-        # if self.counter % 1 == 0:
 
-        #     #   create a line from where the wave was to where it is   #
-        #     display_x = [self.position[0]-self.direction[0], self.position[0]]
-        #     display_y = [self.position[1]-self.direction[1], self.position[1]]
-
-        #     #   display the line    #
-        #     self.plot = plt.plot(display_x,display_y, color="blue")[0]
-        #     #   display the updated plot briefly    #
-        #     plt.pause(0.01)
-        #     #   remove the line for the next time the plot refreshes    #
-        #     self.plot.remove()
+   
 
 #   main function   #
 def send_waves(start, direction, perimeter):
 
 
-    #   send out the wave   #
-    # w1 = wave(start, [direction[0], direction[1]], perimeter)
-    # w2 = wave(start, [direction[0], direction[1]+.1], perimeter)
-    # w3 = wave(start, [direction[0], direction[1]+.2], perimeter)
+    #   a wave is one of the lines sent out   #
+    waves = []
 
-    # w2 = wave(start, [-direction[0], -direction[1]], perimeter)
-    # w3 = wave(start, [direction[1], -direction[0]], perimeter)
-    # w4 = wave(start, [-direction[1], direction[0]], perimeter)
-
-
-    # wn = [w1,w2,w3]
-    # wn = [w1,w2,w3,w4]
-    wn = []
+    #   send out a 100 lines    #
     for i in range(-50, +50):
         
 
+        #   using math to rotate the waves by what i value it has   #
         spread = [
             direction[0] * math.cos(i / 100) - direction[1] * math.sin(i / 100),
             direction[0] * math.sin(i / 100) + direction[1] * math.cos(i / 100)
         ]
 
-        # if direction[0] > direction[1]:
-        #     spread[1] += (i/10)
-
-        # if direction[0] < direction[1]:
-        #     spread[0] += (i/10)
+        #   add the wave    #
+        waves.append( wave(start, spread, perimeter) )
 
 
-        wn.append( wave(start, spread, perimeter) )
-
-
-    wmn = []
+    #   if a wave has a return value    #
+    wave_findings = []
 
     while True:
-     
+        
+        #   display plot briefly    #
         plt.pause(0.01)
 
-        for w in wn:
-            wm = w.movement()
+        #   go through the waves    #
+        for w in waves:
 
+            #   run the movement procedure  #
+            wave_finding = w.movement()
+
+            # #   choose how often the wave movement animation updates / how "smooth" you want it,
+            # # (the less often it updates the faster the program can run)   #
             if w.counter % 1 == 0:
 
                 #   display the line    #
@@ -160,20 +142,16 @@ def send_waves(start, direction, perimeter):
                     w.plot.remove()
                 except: a = "a"
                 w.plot = plt.plot([w.position[0]-w.direction[0], w.position[0]],[w.position[1]-w.direction[1], w.position[1]], color="blue")[0]
-                # w2.plot = plt.plot(display_x,display_y, color="blue")[0]
-                #   display the updated plot briefly    #
-                # plt.pause(0.01)
-                #   remove the line for the next time the plot refreshes    #
-                # w.plot.remove()
 
-            if wm:
+            #   if a wave found something remove it from the waves and add its finding to the wave findings array   #
+            if wave_finding:
                 w.plot.remove()
-                wmn.append(wm)
-                wn.remove(w)
+                wave_findings.append(wave_finding)
+                waves.remove(w)
             
-        
-        if wn == []:
-            return wmn
+        #   if all waves have been deleted return all the waves findings    #
+        if waves == []:
+            return wave_findings
                 
 
 
