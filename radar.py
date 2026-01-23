@@ -52,7 +52,7 @@ class wave:
         #   counts how many "steps" the wave has taken    #
         self.counter += 1
         
-        #   if wave hits an object, invert its self.direction so it bounces back towards the radar   #
+        #   if wave hits_icons an object, invert its self.direction so it bounces back towards the radar   #
         if (
         #   check if the waves position has an object on it     #
         ( [ round(self.position[0]), round(self.position[1]) ] in obstacles
@@ -83,9 +83,11 @@ class wave:
             try:
                 self.base.remove()
             except:
-                a = "a"
+                False
+
             #   return this waves self.direction values, and half the time on the clock
             # (if the wave hit an object, thats the time required for a one way trip)  #
+            print([self.direction[0], self.direction[1], self.counter/2])
             return [self.direction[0], self.direction[1], self.counter/2]
         
 
@@ -122,6 +124,8 @@ def send_waves(start, direction, perimeter):
     #   if a wave has a return value    #
     wave_findings = []
 
+    print("\n"*2)
+
     while True:
         
         #   display plot briefly    #
@@ -140,7 +144,8 @@ def send_waves(start, direction, perimeter):
                 #   display the line    #
                 try:
                     w.plot.remove()
-                except: a = "a"
+                except: False
+
                 w.plot = plt.plot([w.position[0]-w.direction[0], w.position[0]],[w.position[1]-w.direction[1], w.position[1]], color="blue")[0]
 
             #   if a wave found something remove it from the waves and add its finding to the wave findings array   #
@@ -161,18 +166,22 @@ def send_waves(start, direction, perimeter):
 #   what position the radar / wave origin has   #
 start = [50,50]
 #   an array of objects waves have detected #
-hits = []
+hits_icons = []
 #   an array of when no object was detected by a wave #
-misses = []
+misses_icons = []
 #   half how long the wave has to not come back for it to be considered to not have detected anything
 # (the one way length to the edge of the range)    #
 perimeter = 50
 
-print()
-print()
+# total_detections = []
+
+total_hits = []
+
+# print()
+# print()
 
 #   how finely you want the circle around the radar to be scanned   #
-num_waves = 10
+num_waves = 3
 for n in range(num_waves):
 
     #   find out what part of the circle is this waves direction #
@@ -181,13 +190,21 @@ for n in range(num_waves):
 
     #   the value returned from sending a wave from 'start' towards 'direction' with a range of 'perimeter'     #
     detections = send_waves([start[0], start[1]], direction, perimeter)
+    # detections.append(angle)
+    # total_detections.append(detections)
 
+    total_hits.append([])
     for detection in detections:
+
+        # detection.append(angle)
         
         #   if the result came back before the range ran out    #
         if detection[2] < perimeter:
-            #   add the detection newly plotted icon to the 'hits' array  #
-            hits.append(plt.plot(
+
+            total_hits[-1].append(detection)
+
+            #   add the detection newly plotted icon to the 'hits_icons' array  #
+            hits_icons.append(plt.plot(
                 #   gets the objects position by taking the radars position (start's x & y)
                 # and subtracting the axis (x's & y's) percent of the distance from it,
                 # conveniently also getting the direction by if the values (x & y) are positive or negative  #
@@ -197,22 +214,55 @@ for n in range(num_waves):
 
         #   if the range ran out before the wave could come back from an object   #
         else:
-            #   add the lack of detection's newly plotted icon to the 'misses' array  #
-            misses.append(plt.plot(
+            #   add the lack of detection's newly plotted icon to the 'misses_icons' array  #
+            misses_icons.append(plt.plot(
                 #   same deal here but with the spot the wave went out of range instead of where it found an object     #
                 start[0] - round(detection[2] * detection[0]), start[1] - round(detection[2] * detection[1]),
                 #   add a light blue X on the edge of the perimeter to signal that no object was detected in this direction     #
                 'x', color="cyan")[0])
         
         #   write the detection (or lack thereof) to the console    #
-        print(detection)
-        print()
+        # print(detection)
+        # print()
         
 
 #   add the radar icon to the final plot    #
 base = plt.plot(start[0], start[1], '*', color="green")[0]
+
+# total_hits_hex = []
+
+total_hits_hexes = []
+
+print("\n")
+for sweep_hits in total_hits:
+    print("\n"*2)
+
+    total_hits_hexes.append([])
+
+    for wave_hit in sweep_hits:
+
+        # total_hits_hex[-1].append([wave_hit[0].hex(), wave_hit[1].hex(), wave_hit[2].hex()])
+        
+        wave_hit_degree = math.degrees( math.atan2( wave_hit[0], wave_hit[1] ) )
+
+        wave_hit_distance_hex = hex( int( wave_hit[2] ) ).split("0x")[-1]
+        wave_hit_degree_hex = hex( int( wave_hit_degree ) ).split("0x")[-1]
+
+        wave_hit_distance_hex_string = f"0{wave_hit_distance_hex}"[-2:]
+        wave_hit_degree_hex_string = f"0{wave_hit_degree_hex}"[-2:]
+        
+        total_hits_hexes[-1].append([wave_hit_distance_hex_string, wave_hit_degree_hex_string])
+
+for sweep_hits_hexes in total_hits_hexes:
+    print()
+    for wave_hits_hexes in sweep_hits_hexes:
+        print(wave_hits_hexes)
+
+
+
 #   display the final plot indefinitely     #
 plt.pause(0)
 
 
-print()
+
+# print()
