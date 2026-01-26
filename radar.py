@@ -192,8 +192,24 @@ for n in range(num_waves):
 
     #   the value returned from sending a wave from 'start' towards 'direction' with a range of 'perimeter'     #
     detections = send_waves([start[0], start[1]], direction, perimeter)
-    # detections.append(angle)
-    # total_detections.append(detections)
+
+
+
+    #   optimization so that the same spot is'nt marked quite as many times     #
+
+    detections_unique = []
+    detections_round = []
+
+    for detection in detections:
+        detection_round = [ round(detection[0]*10)/10, round(detection[1]*10)/10, detection[2] ]
+
+        if detection_round not in detections_round:
+            detections_round.append(detection_round)
+            detections_unique.append(detection)
+    
+    detections = detections_unique
+
+
 
     total_hits.append([])
     for detection in detections:
@@ -212,7 +228,7 @@ for n in range(num_waves):
                 # conveniently also getting the direction by if the values (x & y) are positive or negative  #
                 start[0] - round(detection[2] * detection[0]), start[1] - round(detection[2] * detection[1]),
                 #   add a dark blue X on the object to signal that it has ben detected  #
-                'x', color="blue")[0])
+                'x', color="blue", alpha=1)[0])
 
         #   if the range ran out before the wave could come back from an object   #
         else:
