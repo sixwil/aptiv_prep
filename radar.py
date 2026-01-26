@@ -21,8 +21,6 @@ for obstacle in obstacles:
     plt.plot(obstacle[0], obstacle[1], 'o', color="red")[0]
 
 
-#   ~   the idea is that il use classes to run multiple versions of the same wave simultaneously    ~   #
-
 #   a class for each unique wave    #
 class wave:
     def __init__(self, start, direction, perimeter):
@@ -54,18 +52,18 @@ class wave:
         #   counts how many "steps" the wave has taken    #
         self.counter += 1
         
-        #   if wave hits_icons an object, invert its self.direction so it bounces back towards the radar   #
+        #   if wave hits an object, invert its direction so it bounces back towards the radar   #
         if (
         #   check if the waves position has an object on it     #
         ( [ round(self.position[0]), round(self.position[1]) ] in obstacles
-        #   to sync up the values, running out the clock also inverts wave self.direction    #
+        #   to sync up the values, running out the clock also inverts wave direction    #
         or self.counter >= self.perimeter*2 )
         #   check that this wave hasn't already inverted,
         # to prevent it from inverting multiple times,
         # making the waves values consistent.  #
         and not self.bounce
         ):
-            #   invert waves self.direction so it bounces back towards the radar    #
+            #   invert waves direction so it bounces back towards the radar    #
             self.direction[0] *= -1
             self.direction[1] *= -1
 
@@ -87,7 +85,7 @@ class wave:
             except:
                 False
 
-            #   return this waves self.direction values, and half the time on the clock
+            #   return this waves direction values, and half the time on the clock
             # (if the wave hit an object, thats the time required for a one way trip)  #
             print([self.direction[0], self.direction[1], self.counter/2])
             return [self.direction[0], self.direction[1], self.counter/2]
@@ -128,6 +126,7 @@ def send_waves(start, direction, perimeter):
 
     print("\n"*2)
 
+    #   until all waves have returned or timed out  #
     while True:
         
         #   display plot briefly    #
@@ -141,6 +140,7 @@ def send_waves(start, direction, perimeter):
 
             # #   choose how often the wave movement animation updates / how "smooth" you want it,
             # # (the less often it updates the faster the program can run)   #
+            #   (doesn't work as well now with multiple waves running at the same time)  #
             if w.counter % 1 == 0:
 
                 #   display the line    #
@@ -167,7 +167,7 @@ def send_waves(start, direction, perimeter):
 
 #   what position the radar / wave origin has   #
 start = [50,50]
-#   an array of objects waves have detected #
+#   an array of objects waves have detected     #
 hits_icons = []
 #   an array of when no object was detected by a wave #
 misses_icons = []
@@ -175,12 +175,8 @@ misses_icons = []
 # (the one way length to the edge of the range)    #
 perimeter = 50
 
-# total_detections = []
-
+#   an array of all the waves returning with objects    #
 total_hits = []
-
-# print()
-# print()
 
 #   how finely you want the circle around the radar to be scanned   #
 num_waves = 10
@@ -210,15 +206,16 @@ for n in range(num_waves):
     detections = detections_unique
 
 
-
+    #   make the waves be sorted into what sweep they were a part of    #
     total_hits.append([])
+
     for detection in detections:
 
-        # detection.append(angle)
         
         #   if the result came back before the range ran out    #
         if detection[2] < perimeter:
 
+            #   add the hits to the latest sweep sub-array  #
             total_hits[-1].append(detection)
 
             #   add the detection newly plotted icon to the 'hits_icons' array  #
@@ -247,51 +244,76 @@ for n in range(num_waves):
 #   add the radar icon to the final plot    #
 base = plt.plot(start[0], start[1], '*', color="green")[0]
 
-# total_hits_hex = []
+
+#           the part where the values are turned to hex and later written down in a txt file            #
 
 total_hits_hexes = []
 
 print("\n")
+
+#   for each "round" of waves   #
 for sweep_hits in total_hits:
     print("\n"*2)
 
+    #   sort the hexes by sweeps too    #
     total_hits_hexes.append([])
 
+    #   for each "line" in the sweep    #
     for wave_hit in sweep_hits:
 
-        # total_hits_hex[-1].append([wave_hit[0].hex(), wave_hit[1].hex(), wave_hit[2].hex()])
-        
+        #   send the one degree value instead of the x & y directions   #
         wave_hit_degree = math.degrees( math.atan2( wave_hit[0], wave_hit[1] ) )
 
+        #   turn the values into hex and remove the "0x" prefix     #
         wave_hit_distance_hex = hex( int( wave_hit[2] ) ).split("0x")[-1]
         wave_hit_degree_hex = hex( int( wave_hit_degree ) ).split("0x")[-1]
 
+        #   make it so if the hex value is only one digit ad a "0" in front (but not if its already 2 digits)   #
         wave_hit_distance_hex_string = f"0{wave_hit_distance_hex}"[-2:]
         wave_hit_degree_hex_string = f"0{wave_hit_degree_hex}"[-2:]
         
+        #   add all the hex-ed values to the latest sweep of the array  #
         total_hits_hexes[-1].append([wave_hit_distance_hex_string, wave_hit_degree_hex_string])
 
 
+#   id notates what object is being tracked     #
 id = 0
-Confidence = hex(75).split("0x")[-1]
 
+#   hardcoded value for how sure you are of the data, (not really implemented)      #
+confidence = hex(75).split("0x")[-1]
+
+#   create and/or write to the hex_data.txt text file   #
 with open("hex_data.txt","w") as hex_data_text:
+    #   for each group of waves in all waves    #
     for sweep_hits_hexes in total_hits_hexes:
+
+        #   apparently flags are a random value based on what sweep you're in, idk man ask Johan S, -Sixten W   #
         flags = "0" + str(randint(0,8))
+
+        #   for each individual wave in sweep   #
         for wave_hits_hexes in sweep_hits_hexes:
+
+            #   id works as an enumerator keeping track of the object being tracked     #
             id += 1
+
+            #   hex id and hex "500" id     #
             general_id = ( "0" + hex(id).split("0x")[-1] )[-2:]
             object_id = "5" + general_id
-            bigstring = f"{object_id} {general_id} {wave_hits_hexes[1]} 00 {wave_hits_hexes[0]} {Confidence} 01 01 {flags} \n"
+            
+            #   the row of values being written to the text file    #
+            hex_values = f"{object_id} {general_id}"    # the hex id and the "500" hex id   #
+            + f"{wave_hits_hexes[1]}"   #   half the time it took for the wave used to determine the one way distance   #
+            + "00"  #   differences in speed for the radar and the object, both are stationary at this moment   #
+            + f"{wave_hits_hexes[0]}"   #   the angle from the radar the wave was send at   #
+            + f"{confidence}"   #   how sure you are of the data, (hardcoded and not really used)   #
+            + "01 01"   #   the width and height of the object, object are still points so they are so far always 1x1
+            + f"{flags}"    #   flags   (value randomized from 0-7 every sweep, )
+            + "\n"  #   end of row      #
 
-            hex_data_text.write(bigstring)
+            #   actually write the hex values to the text file  #
+            hex_data_text.write(hex_values)
 
 
 
 #   display the final plot indefinitely     #
-# plt.pause(3)
 plt.pause(0)
-
-
-
-# print()
