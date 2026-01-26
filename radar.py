@@ -183,7 +183,7 @@ total_hits = []
 # print()
 
 #   how finely you want the circle around the radar to be scanned   #
-num_waves = 10
+num_waves = 3
 for n in range(num_waves):
 
     #   find out what part of the circle is this waves direction #
@@ -255,10 +255,14 @@ for sweep_hits in total_hits:
         
         total_hits_hexes[-1].append([wave_hit_distance_hex_string, wave_hit_degree_hex_string])
 
-for sweep_hits_hexes in total_hits_hexes:
-    print()
-    for wave_hits_hexes in sweep_hits_hexes:
-        print(wave_hits_hexes)
+
+
+with open("hex_data.txt","w") as hex_data_text:
+    for sweep_hits_hexes in total_hits_hexes:
+        # print()
+        for wave_hits_hexes in sweep_hits_hexes:
+            hex_data_text.write(wave_hits_hexes[0] + " " + wave_hits_hexes[1] + "\n")
+            # print(wave_hits_hexes[0] + " " + wave_hits_hexes[1])
 
 
 
