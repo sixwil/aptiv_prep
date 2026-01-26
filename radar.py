@@ -5,6 +5,8 @@ from random import randint
 #   make it so the plot (graph space) is update-able    #
 plt.ion()
 
+plt.figure(figsize=(5,5))
+
 #   set the size of the plot    #
 plt.xlim(0,100)
 plt.ylim(0,100)
@@ -181,7 +183,7 @@ total_hits = []
 # print()
 
 #   how finely you want the circle around the radar to be scanned   #
-num_waves = 3
+num_waves = 10
 for n in range(num_waves):
 
     #   find out what part of the circle is this waves direction #
