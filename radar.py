@@ -183,7 +183,7 @@ total_hits = []
 # print()
 
 #   how finely you want the circle around the radar to be scanned   #
-num_waves = 3
+num_waves = 10
 for n in range(num_waves):
 
     #   find out what part of the circle is this waves direction #
@@ -255,14 +255,39 @@ for sweep_hits in total_hits:
         
         total_hits_hexes[-1].append([wave_hit_distance_hex_string, wave_hit_degree_hex_string])
 
+# Byte 0 : Object ID
+# Byte 1 : Distance (0.5 m)
+# Byte 2 : Rel speed (m/s + 128)
+# Byte 3 : Angle (deg + 90)
+# Byte 4 : Confidence
+# Byte 5 : Width (dm)
+# Byte 6 : Length (dm)
+# Byte 7 : Flags
 
+id = 0
 
 with open("hex_data.txt","w") as hex_data_text:
     for sweep_hits_hexes in total_hits_hexes:
-        # print()
+        print()
         for wave_hits_hexes in sweep_hits_hexes:
-            hex_data_text.write(wave_hits_hexes[0] + " " + wave_hits_hexes[1] + "\n")
-            # print(wave_hits_hexes[0] + " " + wave_hits_hexes[1])
+            print(wave_hits_hexes[0] + " " + wave_hits_hexes[1])
+
+            id += 1
+            object_id = "5" + ( "0" + hex(id).split("0x")[-1] )[-2:]
+
+
+            hex_data_text.write(
+                object_id  + " "
+                + wave_hits_hexes[1] * 2 + " "
+                + "00" + " "
+                + wave_hits_hexes[0] + " "
+                # 75%
+                + hex(75).split("0x")[-1]
+                + "01" + " "
+                + "01" + " "
+                + "0" + str( randint(0,8) ) + " "
+                + "\n"
+                )
 
 
 
