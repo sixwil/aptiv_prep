@@ -271,43 +271,25 @@ for sweep_hits in total_hits:
         
         total_hits_hexes[-1].append([wave_hit_distance_hex_string, wave_hit_degree_hex_string])
 
-# Byte 0 : Object ID
-# Byte 1 : Distance (0.5 m)
-# Byte 2 : Rel speed (m/s + 128)
-# Byte 3 : Angle (deg + 90)
-# Byte 4 : Confidence
-# Byte 5 : Width (dm)
-# Byte 6 : Length (dm)
-# Byte 7 : Flags
 
 id = 0
+Confidence = hex(75).split("0x")[-1]
 
 with open("hex_data.txt","w") as hex_data_text:
     for sweep_hits_hexes in total_hits_hexes:
-        print()
+        flags = "0" + str(randint(0,8))
         for wave_hits_hexes in sweep_hits_hexes:
-            print(wave_hits_hexes[0] + " " + wave_hits_hexes[1])
-
             id += 1
-            object_id = "5" + ( "0" + hex(id).split("0x")[-1] )[-2:]
+            general_id = ( "0" + hex(id).split("0x")[-1] )[-2:]
+            object_id = "5" + general_id
+            bigstring = f"{object_id} {general_id} {wave_hits_hexes[1]} 00 {wave_hits_hexes[0]} {Confidence} 01 01 {flags} \n"
 
-
-            hex_data_text.write(
-                object_id  + " "
-                + wave_hits_hexes[1] * 2 + " "
-                + "00" + " "
-                + wave_hits_hexes[0] + " "
-                # 75%
-                + hex(75).split("0x")[-1]
-                + "01" + " "
-                + "01" + " "
-                + "0" + str( randint(0,8) ) + " "
-                + "\n"
-                )
+            hex_data_text.write(bigstring)
 
 
 
 #   display the final plot indefinitely     #
+# plt.pause(3)
 plt.pause(0)
 
 
