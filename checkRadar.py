@@ -19,12 +19,12 @@ def parseGeneratedFrames(FileName):
 
 
 # parseGeneratedFrames(FilesToParse["EngineFrames"])
-# parseGeneratedFrames(FilesToParse["RadarFrames"])
-parseGeneratedFrames(FilesToParse["RadarFrames2"])
+parseGeneratedFrames(FilesToParse["RadarFrames"])
+# parseGeneratedFrames(FilesToParse["RadarFrames2"])
 
 
 for f in frames:
-    if f.identifier in range(0x500, 0x50f):
+    if f.identifier in range(0x501, 0x50f):
         continue
     f.show()
 
