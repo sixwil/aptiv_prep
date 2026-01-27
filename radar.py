@@ -301,14 +301,14 @@ with open("hex_data.txt","w") as hex_data_text:
             object_id = "5" + general_id
             
             #   the row of values being written to the text file    #
-            hex_values = f"{object_id} {general_id}"    # the hex id and the "500" hex id   #
-            + f"{wave_hits_hexes[1]}"   #   half the time it took for the wave used to determine the one way distance   #
-            + "00"  #   differences in speed for the radar and the object, both are stationary at this moment   #
-            + f"{wave_hits_hexes[0]}"   #   the angle from the radar the wave was send at   #
-            + f"{confidence}"   #   how sure you are of the data, (hardcoded and not really used)   #
-            + "01 01"   #   the width and height of the object, object are still points so they are so far always 1x1
-            + f"{flags}"    #   flags   (value randomized from 0-7 every sweep, )
-            + "\n"  #   end of row      #
+            hex_values = ( f"{object_id} {general_id} "    # the hex id and the "500" hex id   #
+            + f"{wave_hits_hexes[1]} "   #   half the time it took for the wave used to determine the one way distance   #
+            + "00 "  #   differences in speed for the radar and the object, both are stationary at this moment   #
+            + f"{wave_hits_hexes[0]} "   #   the angle from the radar the wave was send at   #
+            + f"{confidence} "   #   how sure you are of the data, (hardcoded and not really used)   #
+            + "01 01 "   #   the width and height of the object, object are still points so they are so far always 1x1
+            + f"{flags} "    #   flags   (value randomized from 0-7 every sweep, )
+            + "\n" )  #   end of row      #
 
             #   actually write the hex values to the text file  #
             hex_data_text.write(hex_values)
