@@ -2,14 +2,18 @@ import matplotlib.pyplot as plt
 import math
 from random import randint
 
-#   make it so the plot (graph space) is update-able    #
-plt.ion()
+#   "omnipresent" super-variable(s)   #
+visualize = False
 
-plt.figure(figsize=(5,5))
+if visualize:
+    #   make it so the plot (graph space) is update-able    #
+    plt.ion()
 
-#   set the size of the plot    #
-plt.xlim(0,100)
-plt.ylim(0,100)
+    plt.figure(figsize=(5,5))
+
+    #   set the size of the plot    #
+    plt.xlim(0,100)
+    plt.ylim(0,100)
 
 
 #   create r amount of collision-possible objects at random coordinates     #
@@ -17,8 +21,9 @@ obstacles = []
 for r in range(100):
     obstacles.append( [ randint(0,100), randint(0,100) ] )
 #   display said objects on the plot    #
-for obstacle in obstacles:
-    plt.plot(obstacle[0], obstacle[1], 'o', color="red")[0]
+if visualize:
+    for obstacle in obstacles:
+        plt.plot(obstacle[0], obstacle[1], 'o', color="red")[0]
 
 
 #   a class for each unique wave    #
@@ -36,7 +41,8 @@ class wave:
         self.bounce = False
 
         #   display where the radar is  #
-        self.base = plt.plot(self.start[0], self.start[1], '*', color="green")[0]
+        if visualize:
+            self.base = plt.plot(self.start[0], self.start[1], '*', color="green")[0]
 
         #   if the wave is moving in both axis, make sure its still moving at 1 'distance' per step    #
         if abs(self.direction[0]) + abs(self.direction[1]) > 1:
@@ -130,7 +136,8 @@ def send_waves(start, direction, perimeter):
     while True:
         
         #   display plot briefly    #
-        plt.pause(0.01)
+        if visualize:
+            plt.pause(0.01)
 
         #   go through the waves    #
         for w in waves:
@@ -141,7 +148,7 @@ def send_waves(start, direction, perimeter):
             # #   choose how often the wave movement animation updates / how "smooth" you want it,
             # # (the less often it updates the faster the program can run)   #
             #   (doesn't work as well now with multiple waves running at the same time)  #
-            if w.counter % 1 == 0:
+            if w.counter % 1 == 0 and visualize:
 
                 #   display the line    #
                 try:
@@ -152,7 +159,8 @@ def send_waves(start, direction, perimeter):
 
             #   if a wave found something remove it from the waves and add its finding to the wave findings array   #
             if wave_finding:
-                w.plot.remove()
+                if visualize:
+                    w.plot.remove()
                 wave_findings.append(wave_finding)
                 waves.remove(w)
             
@@ -163,7 +171,6 @@ def send_waves(start, direction, perimeter):
 
 
     
-
 
 #   what position the radar / wave origin has   #
 start = [50,50]
@@ -218,42 +225,45 @@ for n in range(num_waves):
             #   add the hits to the latest sweep sub-array  #
             total_hits[-1].append(detection)
 
-            #   add the detection newly plotted icon to the 'hits_icons' array  #
-            hits_icons.append(plt.plot(
-                #   gets the objects position by taking the radars position (start's x & y)
-                # and subtracting the axis (x's & y's) percent of the distance from it,
-                # conveniently also getting the direction by if the values (x & y) are positive or negative  #
-                start[0] - round(detection[2] * detection[0]), start[1] - round(detection[2] * detection[1]),
-                #   add a dark blue X on the object to signal that it has ben detected  #
-                'x', color="blue", alpha=1)[0])
+            if visualize:
+                #   add the detection newly plotted icon to the 'hits_icons' array  #
+                hits_icons.append(plt.plot(
+                    #   gets the objects position by taking the radars position (start's x & y)
+                    # and subtracting the axis (x's & y's) percent of the distance from it,
+                    # conveniently also getting the direction by if the values (x & y) are positive or negative  #
+                    start[0] - round(detection[2] * detection[0]), start[1] - round(detection[2] * detection[1]),
+                    #   add a dark blue X on the object to signal that it has ben detected  #
+                    'x', color="blue", alpha=1)[0])
 
         #   if the range ran out before the wave could come back from an object   #
         else:
-            #   add the lack of detection's newly plotted icon to the 'misses_icons' array  #
-            misses_icons.append(plt.plot(
-                #   same deal here but with the spot the wave went out of range instead of where it found an object     #
-                start[0] - round(detection[2] * detection[0]), start[1] - round(detection[2] * detection[1]),
-                #   add a light blue X on the edge of the perimeter to signal that no object was detected in this direction     #
-                'x', color="cyan")[0])
+            if visualize:
+                #   add the lack of detection's newly plotted icon to the 'misses_icons' array  #
+                misses_icons.append(plt.plot(
+                    #   same deal here but with the spot the wave went out of range instead of where it found an object     #
+                    start[0] - round(detection[2] * detection[0]), start[1] - round(detection[2] * detection[1]),
+                    #   add a light blue X on the edge of the perimeter to signal that no object was detected in this direction     #
+                    'x', color="cyan")[0])
         
         #   write the detection (or lack thereof) to the console    #
         # print(detection)
         # print()
         
 
-#   add the radar icon to the final plot    #
-base = plt.plot(start[0], start[1], '*', color="green")[0]
+if visualize:
+    #   add the radar icon to the final plot    #
+    base = plt.plot(start[0], start[1], '*', color="green")[0]
 
 
 #           the part where the values are turned to hex and later written down in a txt file            #
 
 total_hits_hexes = []
 
-print("\n")
+# print("\n")
 
 #   for each "round" of waves   #
 for sweep_hits in total_hits:
-    print("\n"*2)
+    # print("\n"*2)
 
     #   sort the hexes by sweeps too    #
     total_hits_hexes.append([])
@@ -314,6 +324,6 @@ with open("hex_data.txt","w") as hex_data_text:
             hex_data_text.write(hex_values)
 
 
-
+if visualize:
 #   display the final plot indefinitely     #
-plt.pause(0)
+    plt.pause(0)
