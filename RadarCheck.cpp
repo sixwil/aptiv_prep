@@ -10,6 +10,14 @@
 #include <algorithm>
 
 //Decent code written by VSCCOPPILOT using an extra command to add the switch case for engine PIDs.
+//This code was a test where multiple ai's were used to generate code and to see which one performed the best.
+//First we used a code converter ai from the web which didn't do so well, then we used chatgpt without being logged in which did better but had wierd code that was not simple nor easy to read.
+//Then we used the copilot in vsc which did the best job at writing code that worked good enoough for our purpose.
+//Every prompt was the same using the old file checkRadar.py to convert to c++ code that would read the same data but do it quicker and more efficient than python.
+
+//The test concluded that since the copilot in vsc had more inputs and more files accessable it could use more context to write a different and more concrete code for our purpose.
+//This is however something that is a security risk since the ai has access to more files and data it could use it to train itself on data that shouldn't be leaked.
+//Ai's are a tool that speeds up development time but are a safety and security risk if used.
 
 struct CAN {
 	uint32_t identifier;
