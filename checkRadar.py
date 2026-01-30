@@ -1,5 +1,8 @@
 from re import match
 from scapy.layers.can import CAN
+import time
+
+start_time = time.time()
 
 FilesToParse = {"EngineFrames": "frames.log", "RadarFrames": "generated.log", "RadarFrames2": "hex_data.txt"}
 
@@ -177,3 +180,9 @@ for f in frames:
             f"Size: {obj['width_m']} width x {obj['length_m']} length m "
             f"Lookup: {obj['flags']} "
         )
+
+stop_time = time.time()
+
+execution_time = stop_time - start_time
+
+print(execution_time * 100000)
