@@ -39,9 +39,8 @@
 
 # debug information files
 *.dwo
-<<<<<<< HEAD
 .DS_Store
-=======
+RadarCheck
 ScapyFolder/scapy/__pycache__/__init__.cpython-311.pyc
 ScapyFolder/scapy/__pycache__/__main__.cpython-311.pyc
 ScapyFolder/scapy/__pycache__/all.cpython-311.pyc
@@ -167,4 +166,3 @@ ScapyFolder/scapy/libs/__pycache__/manuf.cpython-311.pyc
 ScapyFolder/scapy/libs/__pycache__/rfc3961.cpython-311.pyc
 ScapyFolder/scapy/libs/__pycache__/structures.cpython-311.pyc
 ScapyFolder/scapy/libs/__pycache__/test_pyx.cpython-311.pyc
->>>>>>> 7f5a533fd133b2e4116e57e4f200fac4ba127a03
