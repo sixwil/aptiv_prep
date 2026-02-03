@@ -75,7 +75,7 @@ void decode_and_print_radar(const CAN &f) {
 
 int main(int argc, char **argv) {
 
-	std::chrono::_V2::steady_clock::time_point start_time = std::chrono::steady_clock::now();
+	// std::chrono::_V2::steady_clock::time_point start_time = std::chrono::steady_clock::now();
 	const std::string framesFile = "frames.log";
 	const std::string generatedFile = "generated.log";
 	const std::string hexDataFile = "hex_data.txt";
@@ -212,11 +212,11 @@ int main(int argc, char **argv) {
 		}
 	}
 
-	std::chrono::_V2::steady_clock::time_point stop_time = std::chrono::steady_clock::now();
+	// std::chrono::_V2::steady_clock::time_point stop_time = std::chrono::steady_clock::now();
 
-	std::string execution_time = std::to_string( std::chrono::duration_cast<std::chrono::microseconds>( (stop_time - start_time)).count());
+	// std::string execution_time = std::to_string( std::chrono::duration_cast<std::chrono::microseconds>( (stop_time - start_time)).count());
 
-	std::cout <<  execution_time << std::endl;
+	// std::cout <<  execution_time << std::endl;
 
 	return 0;
 }
